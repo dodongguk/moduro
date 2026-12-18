@@ -1,0 +1,11 @@
+# DB와 비밀값은 저장소에 올리지 않는다
+data/*.db
+data/*.db-wal
+data/*.db-shm
+.env
+.env.*
+!.env.example
+*.key
+__pycache__/
+*.pyc
+node_modules/

@@ -1,0 +1,75 @@
+{
+  "note": "3D 스캔 장면(SuperSplat). 파일은 static/3d/ 에 있다. 제목은 파일 이름을 보고 붙였다(건물·층은 팀이 확인). lat/lng는 팀이 지도 스크린샷에 찍은 점 1~8(파일 이름의 앞 숫자 순서)을 지도 좌표로 옮긴 대략적인 위치.",
+  "scenes": [
+    {
+      "id": "wonheung-1f-stair",
+      "title": "원흥관 1층 계단",
+      "kind": "stair",
+      "file": "wonheung-1f-stair.html",
+      "lat": 37.559063,
+      "lng": 126.998772
+    },
+    {
+      "id": "stair-5-6f",
+      "title": "5층~6층 계단",
+      "kind": "stair",
+      "file": "stair-5-6f.html",
+      "lat": 37.558169,
+      "lng": 126.998485
+    },
+    {
+      "id": "elevator-4f",
+      "title": "4층 승강기",
+      "kind": "elevator",
+      "file": "elevator-4f.html",
+      "lat": 37.558272,
+      "lng": 126.998632
+    },
+    {
+      "id": "restroom-men",
+      "title": "장애인 화장실 (남자)",
+      "kind": "restroom",
+      "file": "restroom-men.html",
+      "lat": 37.558084,
+      "lng": 126.998542
+    },
+    {
+      "id": "wonheung-2f",
+      "title": "원흥관 2층",
+      "kind": "place",
+      "file": "wonheung-2f.html",
+      "lat": 37.558994,
+      "lng": 126.99889
+    },
+    {
+      "id": "wonheung-3f-to-engineering",
+      "title": "원흥관 3층에서 신공학관 가는 길",
+      "kind": "place",
+      "file": "wonheung-3f-to-engineering.html",
+      "lat": 37.558496,
+      "lng": 126.998894
+    },
+    {
+      "id": "club-4133",
+      "title": "4133 동아리방",
+      "kind": "place",
+      "file": "club-4133.html",
+      "lat": 37.558437,
+      "lng": 126.998399
+    },
+    {
+      "id": "dorm-4f",
+      "title": "기숙사 4층",
+      "kind": "place",
+      "file": "dorm-4f.html",
+      "lat": 37.558377,
+      "lng": 126.99832
+    }
+  ],
+  "kinds": {
+    "stair": "계단",
+    "elevator": "승강기",
+    "restroom": "화장실",
+    "place": "공간"
+  }
+}

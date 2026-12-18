@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f4c81">
+  <title>모두로 MODURO</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">본문으로 건너뛰기</a>
+
+  <main id="app" tabindex="-1">
+
+    <!-- 로그인 -->
+    <section id="view-login" class="auth-view login-split" aria-labelledby="login-title" hidden>
+      <img class="login-hero" src="/static/login-hero.webp" width="840" height="1050"
+           alt="눈 내린 동국대학교 본관 앞길을 휠체어를 탄 학생과 친구가 함께 걷는 모습, MODURO">
+      <div class="auth-card">
+        <h1 id="login-title" class="auth-title">로그인</h1>
+        <p class="auth-sub">함께 이동하는 동국대 배리어프리 캠퍼스</p>
+        <form id="form-login" novalidate>
+          <div class="field">
+            <label for="login-username">아이디</label>
+            <input id="login-username" name="username" autocomplete="username" required autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="field">
+            <label for="login-password">비밀번호</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <p class="form-error" role="alert" aria-live="assertive"></p>
+          <button type="submit" class="btn btn-primary btn-block">로그인</button>
+        </form>
+        <button type="button" class="btn btn-secondary btn-block" data-go="signup1">회원가입</button>
+        <p class="form-success" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 회원가입 1단계: 이름, 학교 메일 -->
+    <section id="view-signup1" class="auth-view" aria-labelledby="signup1-title" hidden>
+      <div class="auth-card">
+        <p class="step" aria-hidden="true">1 / 2</p>
+        <h1 id="signup1-title" class="auth-title">회원가입 <span class="visually-hidden">1단계 중 1</span></h1>
+        <p class="auth-sub">이름과 학교 메일을 입력해 주세요.</p>
+        <form id="form-signup1" novalidate>
+          <div class="field">
+            <label for="su-name">이름</label>
+            <input id="su-name" name="name" autocomplete="name" required maxlength="30">
+          </div>
+          <div class="field">
+            <label for="su-email">학교 메일</label>
+            <input id="su-email" name="email" type="email" autocomplete="email" required
+                   placeholder="example@dgu.ac.kr" aria-describedby="su-email-help" autocapitalize="off" spellcheck="false">
+            <p id="su-email-help" class="help">@<span class="email-domain">dgu.ac.kr</span>로 끝나는 메일만 가입할 수 있어요.</p>
+          </div>
+          <div class="field">
+            <label for="su-guardian">보호자 전화번호</label>
+            <input id="su-guardian" name="guardian_phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20"
+                   placeholder="010-1234-5678" aria-describedby="su-guardian-help">
+            <p id="su-guardian-help" class="help">긴급할 때 연락할 보호자의 번호예요. 다른 사용자에게는 보이지 않아요.</p>
+          </div>
+          <fieldset class="privacy-box">
+            <legend>개인정보 수집·이용 동의 (필수)</legend>
+            <ul class="privacy-list">
+              <li><strong>수집 항목:</strong> 보호자 전화번호</li>
+              <li><strong>수집 목적:</strong> 동행 중 긴급한 상황이 생겼을 때 보호자에게 연락하기 위해서예요.</li>
+              <li><strong>보관 기간:</strong> 서비스를 이용하는 동안 보관해요.</li>
+              <li><strong>보여지는 범위:</strong> 다른 사용자에게는 보이지 않아요.</li>
+              <li><strong>동의하지 않으면</strong> 가입할 수 없어요.</li>
+            </ul>
+            <label class="consent">
+              <input type="checkbox" id="su-consent" name="guardian_consent">
+              <span><strong>위 내용에 동의해요</strong></span>
+            </label>
+          </fieldset>
+          <p class="form-error" role="alert" aria-live="assertive"></p>
+          <button type="submit" class="btn btn-primary btn-block">다음</button>
+        </form>
+        <button type="button" class="btn btn-ghost btn-block" data-go="login">로그인으로 돌아가기</button>
+      </div>
+    </section>
+
+    <!-- 회원가입 2단계: 아이디, 비밀번호 -->
+    <section id="view-signup2" class="auth-view" aria-labelledby="signup2-title" hidden>
+      <div class="auth-card">
+        <p class="step" aria-hidden="true">2 / 2</p>
+        <h1 id="signup2-title" class="auth-title">회원가입 <span class="visually-hidden">2단계 중 2</span></h1>
+        <p class="auth-sub"><strong id="su-who"></strong>님, 사용할 아이디와 비밀번호를 정해 주세요.</p>
+        <form id="form-signup2" novalidate>
+          <div class="field">
+            <label for="su-username">아이디</label>
+            <div class="input-row">
+              <input id="su-username" name="username" autocomplete="username" required
+                     aria-describedby="su-username-help" autocapitalize="off" spellcheck="false" maxlength="20">
+              <button type="button" class="btn btn-secondary" id="btn-check-username">중복 확인</button>
+            </div>
+            <p id="su-username-help" class="help" aria-live="polite">영문, 숫자, 밑줄(_)로 4~20자</p>
+          </div>
+          <div class="field">
+            <label for="su-password">비밀번호</label>
+            <input id="su-password" name="password" type="password" autocomplete="new-password" required aria-describedby="su-password-help">
+            <p id="su-password-help" class="help">영문과 숫자를 섞어 8자 이상</p>
+          </div>
+          <div class="field">
+            <label for="su-password2">비밀번호 확인</label>
+            <input id="su-password2" name="password_confirm" type="password" autocomplete="new-password" required aria-describedby="su-password2-help">
+            <p id="su-password2-help" class="help" aria-live="polite"></p>
+          </div>
+          <p class="form-error" role="alert" aria-live="assertive"></p>
+          <button type="submit" class="btn btn-primary btn-block">가입하기</button>
+        </form>
+        <button type="button" class="btn btn-ghost btn-block" data-go="signup1">이전 단계</button>
+      </div>
+    </section>
+
+    <!-- 최초 1회 역할 선택 -->
+    <section id="view-role" class="auth-view" aria-labelledby="role-title" hidden>
+      <div class="auth-card auth-card-wide">
+        <h1 id="role-title" class="auth-title">어떻게 함께할까요?</h1>
+        <p class="auth-sub">처음 한 번만 고르면 돼요. 나중에 바꾸려면 센터에 문의해 주세요.</p>
+        <div class="role-grid" role="radiogroup" aria-labelledby="role-title">
+          <button type="button" class="role-card" role="radio" aria-checked="false" data-role="requester">
+            <span class="role-emoji" aria-hidden="true">🧑‍🦽</span>
+            <span class="role-name">동행 요구자</span>
+            <span class="role-desc">이동할 때 함께 가 줄 사람이 필요해요</span>
+          </button>
+          <button type="button" class="role-card" role="radio" aria-checked="false" data-role="companion">
+            <span class="role-emoji" aria-hidden="true">🤝</span>
+            <span class="role-name">동행자</span>
+            <span class="role-desc">다른 학생의 이동을 함께 도와줄 수 있어요</span>
+          </button>
+        </div>
+        <p class="form-error" role="alert" aria-live="assertive"></p>
+        <button type="button" class="btn btn-primary btn-block" id="btn-role-confirm" disabled>이 역할로 시작하기</button>
+      </div>
+    </section>
+
+    <!-- 메인 -->
+    <section id="view-main" hidden>
+      <header class="topbar">
+        <div class="topbar-brand">
+          <button type="button" class="topbar-home" id="btn-home" aria-label="모두로 처음 화면(지도)으로">
+            <img class="topbar-logo" src="/static/logo-app.webp" alt="" width="52" height="52">
+            <img class="topbar-wordmark" src="/static/logo-text.webp" alt="" width="600" height="171">
+          </button>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="메인 메뉴">
+          <button type="button" role="tab" id="tab-map" aria-controls="panel-map" aria-selected="true">지도</button>
+          <button type="button" role="tab" id="tab-report" aria-controls="panel-report" aria-selected="false" tabindex="-1">시설 제보</button>
+          <button type="button" role="tab" id="tab-board" aria-controls="panel-board" aria-selected="false" tabindex="-1">게시판</button>
+          <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1">AI 안내</button>
+          <button type="button" role="tab" id="tab-admin" aria-controls="panel-admin" aria-selected="false" tabindex="-1" hidden>관리자</button>
+        </nav>
+        <div class="topbar-right">
+          <button type="button" class="sos-btn" id="btn-sos" aria-label="긴급 구조 요청" hidden>SOS</button>
+          <button type="button" class="profile-btn" id="btn-profile" aria-haspopup="dialog">
+            <img class="avatar avatar-sm" id="topbar-avatar" src="/static/profiles/zodiac-01.webp" alt="">
+            <span class="profile-btn-label">내 프로필</span>
+          </button>
+        </div>
+      </header>
+      <div id="sos-status" class="sos-status" role="status" aria-live="polite" hidden></div>
+
+      <div class="main-body">
+        <div id="panel-map" class="panel panel-map" role="tabpanel" aria-labelledby="tab-map" tabindex="-1">
+          <h2 class="visually-hidden">지도와 동행</h2>
+          <!-- 지도 탭에만 보이는 안내 배너: 2초 보여 주고 0.3초 동안 넘어감 -->
+          <section class="promo" id="promo" aria-roledescription="슬라이드" aria-label="공지사항과 종강 안내">
+            <button type="button" class="promo-slide is-on" data-slide="0" aria-label="공지사항을 읽어보세요. 누르면 게시판 공지사항으로 이동해요">
+              <img src="/static/slide-notice.webp" alt="" width="1600" height="533">
+            </button>
+            <div class="promo-slide" data-slide="1" role="img" aria-label="종강이다! 모두 수고했어요" aria-hidden="true">
+              <img src="/static/slide-end.webp" alt="" width="1600" height="533">
+            </div>
+            <div class="promo-slide" data-slide="2" role="img" aria-label="함께하는 즐거운 동행, 동국대학교 배리어프리 캠퍼스" aria-hidden="true">
+              <img src="/static/slide-banner.webp" alt="" width="1600" height="533">
+            </div>
+          </section>
+          <label class="consent">
+            <input type="checkbox" id="chk-location">
+            <span><strong>위치 사용에 동의해요</strong><br><span class="help">동행 거리 계산과, 매칭이 확정된 상대에게만 쓰여요. 동행이 끝나면 지워져요.</span></span>
+          </label>
+          <div class="map-wrap">
+            <div id="map" class="map" role="region" aria-label="동국대학교 서울캠퍼스 지도"></div>
+            <!-- 3D 지도 자리 (다음 단계) -->
+            <div id="map3d-slot" class="map3d-slot" hidden></div>
+
+            <!-- 지도 오른쪽 아래: 동행 버튼과 동행 카드 -->
+            <section id="companion" class="companion-card" aria-labelledby="companion-title" hidden>
+              <div class="companion-head">
+                <h2 id="companion-title" class="companion-title">동행</h2>
+                <button type="button" class="btn-icon" id="btn-companion-close" aria-label="동행 창 닫기">✕</button>
+              </div>
+              <div id="companion-body" aria-live="polite"></div>
+            </section>
+            <button type="button" id="companion-fab" class="companion-fab" aria-controls="companion" aria-expanded="false">🤝 동행</button>
+          </div>
+          <div class="map-toolbar" role="group" aria-label="지도 표시 설정">
+            <button type="button" class="chip" id="btn-locate">📍 내 위치</button>
+            <button type="button" class="chip layer-toggle" data-layer="ramp" aria-pressed="true"><span class="swatch swatch-ramp" aria-hidden="true"></span>경사로</button>
+            <button type="button" class="chip layer-toggle" data-layer="elevator" aria-pressed="true"><span aria-hidden="true">🛗</span>승강기</button>
+            <button type="button" class="chip layer-toggle" data-layer="caution" aria-pressed="true"><span class="swatch swatch-caution" aria-hidden="true"></span>주의 구간</button>
+            <button type="button" class="chip" id="btn-3d" aria-pressed="false" aria-describedby="map3d-help">🧊 3D 지도</button>
+            <span id="map3d-help" class="chip-note" role="status">누르면 실내 3D 장면 위치가 지도에 나와요</span>
+          </div>
+          <details id="scene-list" class="scene-list" hidden>
+            <summary>3D 장면 목록</summary>
+            <div id="scene-buttons" class="scene-buttons"></div>
+          </details>
+        </div>
+        <div id="panel-report" class="panel panel-page" role="tabpanel" aria-labelledby="tab-report" tabindex="0" hidden>
+          <div id="report-root"></div>
+        </div>
+        <div id="panel-board" class="panel panel-page" role="tabpanel" aria-labelledby="tab-board" tabindex="0" hidden>
+          <div class="subtabs" role="tablist" aria-label="게시판 메뉴">
+            <button type="button" role="tab" class="subtab" id="sub-posts" aria-selected="true" aria-controls="board-root">게시글</button>
+            <button type="button" role="tab" class="subtab" id="sub-bucket" aria-selected="false" aria-controls="bucket-root" tabindex="-1">동행 버킷리스트</button>
+          </div>
+          <div id="board-root" role="tabpanel" aria-labelledby="sub-posts"></div>
+          <div id="bucket-root" class="bucket-root" role="tabpanel" aria-labelledby="sub-bucket" hidden></div>
+        </div>
+        <div id="panel-admin" class="panel panel-page" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
+          <div id="sos-admin-root"></div>
+          <div id="user-admin-root"></div>
+          <div id="admin-root"></div>
+        </div>
+        <div id="panel-ai" class="panel panel-page" role="tabpanel" aria-labelledby="tab-ai" tabindex="0" hidden>
+          <div id="ai-root"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 프로필 -->
+  <dialog id="dlg-profile" aria-labelledby="profile-title">
+    <form id="form-profile" method="dialog" novalidate>
+      <div class="dlg-head">
+        <h2 id="profile-title">내 프로필</h2>
+        <button type="button" class="btn-icon" id="btn-profile-close" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="avatar-area">
+        <button type="button" class="avatar-trigger" id="btn-avatar" aria-expanded="false" aria-controls="avatar-grid">
+          <img class="avatar avatar-lg" id="profile-avatar" src="/static/profiles/zodiac-01.webp" alt="">
+          <span class="avatar-trigger-label">사진 바꾸기</span>
+        </button>
+        <div id="avatar-grid" class="avatar-grid" role="radiogroup" aria-label="프로필 사진 고르기" hidden></div>
+      </div>
+
+      <p class="role-chip" id="profile-role"></p>
+      <p class="profile-stats" id="profile-stats" aria-live="polite"></p>
+
+      <div class="field">
+        <label for="pf-name">이름</label>
+        <input id="pf-name" readonly aria-describedby="pf-name-help">
+        <p id="pf-name-help" class="help">가입할 때 쓴 이름이에요. 수정할 수 없고 다른 사람에게 보이지 않아요.</p>
+      </div>
+      <div class="field">
+        <label for="pf-nickname">닉네임</label>
+        <input id="pf-nickname" name="nickname" maxlength="20" autocomplete="nickname">
+      </div>
+      <div class="field">
+        <label for="pf-department">학과</label>
+        <input id="pf-department" name="department" maxlength="40">
+      </div>
+      <div class="field">
+        <label for="pf-student-id">학번</label>
+        <input id="pf-student-id" name="student_id" inputmode="numeric" maxlength="12" aria-describedby="pf-sid-help">
+        <p id="pf-sid-help" class="help">학번은 나만 볼 수 있어요.</p>
+      </div>
+      <div class="field">
+        <label for="pf-birth">출생연도</label>
+        <select id="pf-birth" name="birth_year"></select>
+      </div>
+      <div class="field">
+        <label for="pf-mbti">MBTI</label>
+        <input id="pf-mbti" name="mbti" maxlength="4" placeholder="예: ENFP" autocapitalize="characters" spellcheck="false">
+      </div>
+
+      <div class="field" id="pf-contact-box" hidden>
+        <p class="help"><strong>비상연락처</strong> <span id="pf-contact-text">등록 안 됨</span></p>
+        <button type="button" class="btn btn-ghost btn-block" id="btn-contact-edit">비상연락처 등록·수정</button>
+      </div>
+
+      <p class="form-error" role="alert" aria-live="assertive"></p>
+      <p class="form-success" role="status" aria-live="polite"></p>
+      <button type="submit" class="btn btn-primary btn-block" value="save">저장</button>
+      <button type="button" class="btn btn-ghost btn-block" id="btn-logout">로그아웃</button>
+    </form>
+  </dialog>
+
+  <!-- 비상연락처 등록·수정 (도움 요청자) -->
+  <dialog id="dlg-contact" aria-labelledby="contact-title">
+    <form id="form-contact" method="dialog" novalidate style="padding:20px 24px 24px">
+      <div class="dlg-head">
+        <h2 id="contact-title">비상연락처 등록</h2>
+        <button type="button" class="btn-icon" id="btn-contact-close" aria-label="닫기">✕</button>
+      </div>
+      <p class="help">긴급상황 발생 시 보호자에게 도움 요청과 현재 위치를 전달하기 위한 정보입니다.</p>
+      <div class="field">
+        <label for="ct-name">보호자 이름</label>
+        <input id="ct-name" name="name" maxlength="20" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="ct-phone">보호자 휴대폰 번호</label>
+        <input id="ct-phone" name="phone" type="tel" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="ct-relation">관계</label>
+        <select id="ct-relation" name="relation">
+          <option value="">선택해 주세요</option><option>부모</option><option>형제자매</option><option>친구</option><option>기타</option>
+        </select>
+      </div>
+      <label class="consent">
+        <input type="checkbox" id="ct-consent" name="consent">
+        <span><strong>보호자에게 연락처 등록과 긴급문자 수신 동의를 받았어요</strong></span>
+      </label>
+      <p class="help">위치는 SOS를 누른 순간의 위치만 쓰이며, 평소에는 추적하지 않아요. 위치 권한은 지도 화면의 "위치 사용에 동의해요"로 미리 허용해 두세요.</p>
+      <p class="form-error" role="alert" aria-live="assertive"></p>
+      <button type="submit" class="btn btn-primary btn-block">저장</button>
+      <button type="button" class="btn btn-ghost btn-block" id="btn-contact-later">나중에 하기</button>
+    </form>
+  </dialog>
+
+  <!-- SOS: 카운트다운 · 처리 · 결과 (바깥을 눌러도 닫히지 않음) -->
+  <dialog id="dlg-sos" class="sos-dialog" aria-labelledby="sos-title">
+    <div class="sos-inner">
+      <h2 id="sos-title">긴급 구조 요청</h2>
+      <div id="sos-body" aria-live="polite"></div>
+      <p class="sos-demo">시연 모드 · 실제 문자 발송 및 119 신고는 이루어지지 않습니다.</p>
+    </div>
+  </dialog>
+
+  <!-- 관리자: SOS 위치 확인 -->
+  <dialog id="dlg-sosmap" aria-labelledby="sosmap-title">
+    <div style="padding:16px 20px 20px">
+      <div class="dlg-head">
+        <h2 id="sosmap-title">긴급 요청 위치</h2>
+        <button type="button" class="btn-icon" id="btn-sosmap-close" aria-label="닫기">✕</button>
+      </div>
+      <div id="sosmap" class="map" style="height:360px" role="region" aria-label="긴급 요청 위치 지도"></div>
+    </div>
+  </dialog>
+
+  <!-- 동행자: 새 동행 요청 알림 -->
+  <dialog id="dlg-incoming" class="big-dialog" aria-labelledby="incoming-title" aria-describedby="incoming-note">
+    <div class="big-inner">
+      <h2 id="incoming-title">새 동행 요청이 왔어요</h2>
+      <div class="person">
+        <img class="avatar person-avatar" id="incoming-avatar" alt="">
+        <dl class="person-info">
+          <div><dt>닉네임</dt><dd id="incoming-nickname"></dd></div>
+          <div><dt>학과</dt><dd id="incoming-department"></dd></div>
+          <div><dt>출생연도</dt><dd id="incoming-birth"></dd></div>
+          <div><dt>MBTI</dt><dd id="incoming-mbti"></dd></div>
+          <div><dt>나와의 거리</dt><dd id="incoming-distance"></dd></div>
+        </dl>
+      </div>
+      <blockquote class="help-note" id="incoming-note"></blockquote>
+      <p class="form-error" role="alert"></p>
+      <div class="big-actions">
+        <button type="button" class="btn btn-primary" id="btn-incoming-accept">수락</button>
+        <button type="button" class="btn btn-secondary" id="btn-incoming-decline">거절</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 요구자: 동행자 수락 후 최종 확인 -->
+  <dialog id="dlg-confirm" class="big-dialog" aria-labelledby="confirm-title">
+    <div class="big-inner">
+      <h2 id="confirm-title">동행자가 요청을 수락했어요</h2>
+      <p class="big-sub">이 분과 함께 이동할까요?</p>
+      <div class="person">
+        <img class="avatar person-avatar" id="confirm-avatar" alt="">
+        <dl class="person-info">
+          <div><dt>닉네임</dt><dd id="confirm-nickname"></dd></div>
+          <div><dt>학과</dt><dd id="confirm-department"></dd></div>
+          <div><dt>출생연도</dt><dd id="confirm-birth"></dd></div>
+          <div><dt>MBTI</dt><dd id="confirm-mbti"></dd></div>
+        </dl>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="big-actions">
+        <button type="button" class="btn btn-primary" id="btn-confirm-accept">수락</button>
+        <button type="button" class="btn btn-secondary" id="btn-confirm-decline">거절</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+  <script src="/static/companion.js"></script>
+  <script src="/static/map3d.js"></script>
+  <script src="/static/bounce.js"></script>
+  <script src="/static/board.js"></script>
+  <script src="/static/bucket.js"></script>
+  <script src="/static/banner.js"></script>
+  <script src="/static/ai.js"></script>
+  <script src="/static/sos.js"></script>
+  <script src="/static/admin-users.js"></script>
+</body>
+</html>
